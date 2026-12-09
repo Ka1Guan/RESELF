@@ -66,6 +66,7 @@ class MotionLossBridge(nn.Module):
 
         cfg = get_cfg_defaults()
         cfg.merge_from_file(str(MOTION_CONFIG))
+        self.diffusion_config = cfg
         data_cfg = cfg.DATA
         model_cfg = cfg.MODEL
 
@@ -240,11 +241,7 @@ class MotionLossBridge(nn.Module):
             img_embs = img_embs.float()
             traj = self.normalize_traj(traj.float())
             valid_frames = valid_frames.long()
-            diffusion = create_gaussian_diffusion(_dict_to_cfg_node({"MODEL": {
-                "PREDICT_XSTART": True,
-                "DIFFUSION_STEPS": self.diffusion_steps,
-                "NOISE_SCHEDULE": "cosine",
-            }}))
+            diffusion = create_gaussian_diffusion(self.diffusion_config)
             return diffusion.p_sample_loop(
                 self.uem,
                 (batch, time, self.input_feats),
