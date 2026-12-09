@@ -1,0 +1,10 @@
+ee4d:
+  type: video
+  root_path: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}/val
+  ls_all_seqs: ${data.ee4d.root_path}
+  img:
+    path: ${data.ee4d.root_path}/{seq}/rgb
+    ext: png
+  depth:
+    path: ${data.ee4d.root_path}/{seq}/depth
+    ext: npy

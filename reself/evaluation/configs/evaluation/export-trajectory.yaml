@@ -1,0 +1,35 @@
+# @package _global_
+
+defaults:
+  - override /data: relpose-distance
+
+name: export-trajectory
+
+model:
+  model_name: scene
+  pretrained_model_name_or_path: outputs/stage1/ckpts/best_model/pytorch_model.bin
+
+eval_datasets:
+  - ee4d
+
+export_mode: full_sequence
+gt_window_pkl: null
+overwrite: False
+keep_shards: False
+use_frame_selection: False
+no_crop: False
+load_img_size: 448
+pose_eval_stride: 1
+max_infer_frames: 1000
+
+device: cuda
+gpu_ids: null
+sequence_selection_file: null
+frame_selection_file: null
+
+save_dtype: float32
+save_suffix: null
+
+verbose: False
+
+seed: 42

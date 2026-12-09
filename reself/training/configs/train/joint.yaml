@@ -1,0 +1,65 @@
+# @package _global_
+
+trainer: reself.training.trainers.geometry.GeometryTrainer
+
+train:
+  image_num_range: [80, 80]
+  max_img_per_gpu: 80
+
+  random_reslution: false
+  resolution:
+    - [448, 448]
+
+  num_epoch: 10
+  iters_per_epoch: 500
+  batch_size: 1
+  num_workers: 4
+  print_freq: 20
+  base_seed: 666
+
+  optimizer:
+    type: AdamW
+    lr: 1e-5
+    encoder_lr: 0.0
+    weight_decay: 5e-2
+    betas: [0.9, 0.95]
+    verbose: true
+    filter_bias_and_bn: true
+
+  lr_scheduler:
+    type: OneCycleLR
+    max_lr: ${train.optimizer.lr}
+    pct_start: 0.0
+    anneal_strategy: cos
+    div_factor: 1000.0
+    final_div_factor: 100.0
+    total_steps: -1
+
+  model_dtype: bf16
+  dynamic_compile: false
+  dynamo_backend: NO
+  gradient_accumulation_steps: 1
+  clip_grad: 1.0
+  clip_loss: 10
+
+  seed: 42
+  resume: null
+  auto_resume: true
+  start_epoch: 0
+  global_step: 0
+  world_size: 1
+  rank: -1
+  gpu: -1
+  dist_on_itp: false
+  find_unused_parameters: false
+  distributed: false
+  dist_url: env://
+  dist_backend: nccl
+
+test:
+  image_num_range: [80, 80]
+  max_img_per_gpu: 80
+  batch_size: 1
+  num_workers: 2
+  print_freq: 10
+  iters_per_test: 100

@@ -1,0 +1,55 @@
+# @package _global_
+
+train_dataset:
+    length: 300000
+
+    weights:
+        EE4D_UEM: 300000
+
+    EE4D_UEM:
+        _target_: reself.training.datasets.joint.JointDataset
+        data_root: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}
+        uem_data_dir: ${oc.env:EE4D_JSM_ROOT,${oc.env:DATA_DIR,''}}
+        uem_stats_filename: pi3_localroot_beta_ee_train_stats_80window.pt
+        uem_window: 80
+        return_uem_online_motion_inputs: true
+        split: train
+        z_far: 0
+        frame_num: 80
+        shuffle: false
+        aug_crop: 16
+        aug_focal: 0.9
+        transform:
+            _partial_: true
+            _target_: reself.training.datasets.base.transforms.JitterJpegLossBlurring
+        mode: train
+
+train_dataloader:
+    drop_last: true
+    shuffle: true
+
+test_dataset:
+    weights:
+        EE4D_UEM: 2000
+
+    EE4D_UEM:
+        _target_: reself.training.datasets.joint.JointDataset
+        data_root: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}
+        uem_data_dir: ${oc.env:EE4D_JSM_ROOT,${oc.env:DATA_DIR,''}}
+        uem_stats_filename: pi3_localroot_beta_ee_train_stats_80window.pt
+        uem_window: 80
+        return_uem_online_motion_inputs: true
+        split: val
+        z_far: 0
+        frame_num: 80
+        shuffle: false
+        resolution:
+            - [448, 448]
+        transform:
+            _partial_: true
+            _target_: reself.training.datasets.base.transforms.ImgToTensor
+        mode: test
+
+test_dataloader:
+    drop_last: false
+    shuffle: false

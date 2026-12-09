@@ -1,0 +1,14 @@
+ee4d:
+  root_path: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}/val
+  ls_all_seqs: ${data.ee4d.root_path}
+  anno_root: ${work_dir}/outputs/protocol/pose_gt_val
+  img:
+    path: ${data.ee4d.root_path}/{seq}/rgb
+    ext: png
+  depth:
+    path: ${data.ee4d.root_path}/{seq}/depth
+    ext: npy
+  anno:
+    path: ${data.ee4d.anno_root}/{seq}.txt
+    format: tum
+    ext: txt

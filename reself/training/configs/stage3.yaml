@@ -1,0 +1,16 @@
+# @package _global_
+
+defaults:
+  - model: joint
+  - train: joint
+  - data: joint
+  - general: default
+  - extras: default
+  - override hydra/job_logging: custom
+  - override hydra/hydra_logging: default
+  - _self_
+
+name: stage3
+
+train:
+  find_unused_parameters: true

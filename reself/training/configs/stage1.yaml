@@ -1,0 +1,34 @@
+# @package _global_
+
+defaults:
+  - model: scene
+  - train: scene
+  - data: ee4d
+  - general: default.yaml
+  - extras: default.yaml
+  - override hydra/job_logging: custom
+  - override hydra/hydra_logging: default
+  - _self_
+
+name: stage1
+
+model:
+  ckpt: hf://yyfz233/Pi3X/model.safetensors
+
+loss:
+  train_loss:
+    _target_: reself.training.losses.geometry.EgoGeometryLoss
+    frame_metric_weight: 0.5
+    scale_consistency_weight: 0.05
+    ego_pose_weight: 0.02
+    ego_rot_weight: 0.05
+  test_loss:
+    _target_: reself.training.losses.geometry.EgoGeometryLoss
+    frame_metric_weight: 0.5
+    scale_consistency_weight: 0.05
+    ego_pose_weight: 0.02
+    ego_rot_weight: 0.05
+
+train:
+  gradient_accumulation_steps: 2
+  find_unused_parameters: true

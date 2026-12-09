@@ -1,0 +1,28 @@
+# @package _global_
+
+defaults:
+  - override /data: relpose-distance
+
+name: relpose-distance
+
+model:
+  model_name: scene
+  pretrained_model_name_or_path: outputs/stage1/ckpts/best_model/pytorch_model.bin
+
+eval_datasets:
+  - ee4d
+
+no_crop: False
+load_img_size: 448
+pose_eval_stride: 1
+alignment_mode: sim3
+
+device: cuda
+sequence_selection_file: null
+frame_selection_file: null
+
+verbose: False
+
+seed: 42
+
+save_suffix: null

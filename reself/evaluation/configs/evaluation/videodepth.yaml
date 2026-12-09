@@ -1,0 +1,27 @@
+# @package _global_
+
+defaults:
+  - override /data: depth
+
+name: videodepth
+
+model:
+  model_name: scene
+  pretrained_model_name_or_path: outputs/stage1/ckpts/best_model/pytorch_model.bin
+
+eval_datasets:
+  - ee4d
+
+align: metric
+
+overwrite: False
+no_crop: True
+load_img_size: 448
+
+device: cuda
+gpu_ids: null
+sequence_selection_file: null
+frame_selection_file: null
+
+verbose: False
+save_suffix: null

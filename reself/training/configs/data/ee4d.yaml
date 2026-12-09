@@ -1,0 +1,47 @@
+# @package _global_
+
+train_dataset:
+    length: 3000000
+
+    weights:
+        EE4D: 3000000
+
+    EE4D:
+        _target_: reself.training.datasets.ee4d_dataset.EE4DDataset
+        data_root: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}
+        split: train
+        z_far: 0
+        frame_num: 8
+        aug_crop: 16
+        aug_focal: 0.9
+        max_distance: 96
+        transform:
+            _partial_: true
+            _target_: reself.training.datasets.base.transforms.JitterJpegLossBlurring
+        mode: train
+
+train_dataloader:
+    drop_last: true
+    shuffle: true
+
+test_dataset:
+    weights:
+        EE4D: 2000
+
+    EE4D:
+        _target_: reself.training.datasets.ee4d_dataset.EE4DDataset
+        data_root: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}
+        split: val
+        z_far: 0
+        frame_num: 8
+        resolution:
+            - [448, 448]
+        max_distance: 96
+        transform:
+            _partial_: true
+            _target_: reself.training.datasets.base.transforms.ImgToTensor
+        mode: test
+
+test_dataloader:
+    drop_last: false
+    shuffle: false

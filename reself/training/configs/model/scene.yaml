@@ -1,0 +1,21 @@
+# @package _global_
+
+model:
+    _target_: reself.geometry.models.scene.SceneModel
+    pos_type: rope100
+    freeze_encoder: false
+    use_multimodal: true
+    with_prior: false
+    use_checkpoint: true
+    ckpt: null # Set SCENE_INIT_CKPT when using the launcher.
+
+loss:
+    train_loss:
+        _target_: reself.training.losses.geometry.GeometryLoss
+        metric_weight: 1.0
+        camera_weight: 0.1
+
+    test_loss:
+        _target_: reself.training.losses.geometry.GeometryLoss
+        metric_weight: 1.0
+        camera_weight: 0.1

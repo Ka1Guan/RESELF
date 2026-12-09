@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reself"
+version = "0.1.0"
+description = "Scene and body reconstruction from egocentric video"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["reself*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"reself.datasets" = ["ee4d_jsm_exclude.txt"]
+"reself.motion" = ["config.yaml"]
+"reself.training.configs" = ["*.yaml", "**/*.yaml"]
+"reself.evaluation.configs" = ["*.yaml", "**/*.yaml"]

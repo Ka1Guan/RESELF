@@ -1,0 +1,29 @@
+# @package _global_
+
+model:
+    _target_: reself.geometry.models.joint.JointModel
+    pos_type: rope100
+    freeze_encoder: false
+    use_multimodal: true
+    with_prior: false
+    use_checkpoint: true
+    ckpt: ${work_dir}/outputs/stage1/ckpts/best_model/pytorch_model.bin
+    uem_exp_path: null
+    uem_ckpt_path: null
+    uem_stats_path: null
+    freeze_pi3: true
+    train_uem: false
+    uem_motion_target_mode: online_pi3
+    detach_online_uem_motion: true
+    uem_img_condition_mode: register_tokens_2048
+
+loss:
+    train_loss:
+        _target_: reself.training.losses.joint.JointLoss
+        camera_weight: 0.1
+        uem_motion_weight: 0.01
+
+    test_loss:
+        _target_: reself.training.losses.joint.JointLoss
+        camera_weight: 0.1
+        uem_motion_weight: 0.01

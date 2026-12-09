@@ -1,0 +1,26 @@
+DATA:
+  DATASET_NAME: ee4d
+  REPRE_TYPE: pi3_localroot_beta
+  STATS_FILENAME: pi3_localroot_beta_ee_train_stats_80window.pt
+  COND_BETAS: False
+  COND_IMG_FEAT: True
+  COND_TRAJ: True
+  TRAJ_FEAT_TYPE: raw_cam_traj
+  WINDOW: 80
+  IMG_FEAT_TYPE: pi3_regtokens
+  BATCH_SIZE: 32
+
+MODEL:
+  MODEL_NAME: uem
+  FINETUNE_TYPE: recon
+  PI3_OUT_DIM: 1024
+  PI3_NUM_REG_TOKENS: 5
+  PI3_REG_FUSION: attnpool_2layer
+
+TRAIN:
+  WEIGHT_DECAY: 0.01
+  LR: 3.e-5
+  NUM_EPOCHS: 350
+  EXP_PATH: null
+  EVAL_GT_FILENAME: ee4d_bodyscene_val_gt_for_evaluation_pi3_localroot_80window.pkl
+  METRIC_PROFILE: legacy
