@@ -11,6 +11,7 @@ from loguru import logger
 from PIL import Image
 from tqdm.auto import tqdm
 
+from reself.motion.file_io import atomic_torch_save
 from reself.paths import motion_data_path
 from reself.motion.datasets.egoexo4d_utils import ego_extri_to_egoego_head_traj
 from reself.motion.datasets.representation_utils import matrix_to_pose9d
@@ -161,7 +162,11 @@ def get_export_specs(args):
 
 
 def get_out_paths(args, feat_name):
-    base = f"{motion_data_path(args.data_dir)}/egoview_{feat_name}_{args.split}"
+    if feat_name.startswith("pi3_"):
+        output_name = f"reself_{feat_name.removeprefix('pi3_')}"
+    else:
+        output_name = f"egoview_{feat_name}"
+    base = f"{motion_data_path(args.data_dir)}/{output_name}_{args.split}"
     return f"{base}.pt", f"{base}.shard{args.shard_id:02d}of{args.num_shards:02d}.pt"
 
 
@@ -284,7 +289,7 @@ def merge_shards(args, export_specs):
     for spec in export_specs:
         final_path, _ = get_out_paths(args, spec["name"])
         shard_paths = [
-            f"{motion_data_path(args.data_dir)}/egoview_{spec['name']}_{args.split}.shard{i:02d}of{args.num_shards:02d}.pt"
+            f"{final_path.removesuffix('.pt')}.shard{i:02d}of{args.num_shards:02d}.pt"
             for i in range(args.num_shards)
         ]
         missing = [path for path in shard_paths if not os.path.exists(path)]
@@ -301,7 +306,7 @@ def merge_shards(args, export_specs):
             merged_feats.update(shard["feats"])
             merged_meta = shard.get("meta", {})
         os.makedirs(os.path.dirname(final_path), exist_ok=True)
-        torch.save({"feats": merged_feats, "meta": merged_meta}, final_path)
+        atomic_torch_save({"feats": merged_feats, "meta": merged_meta}, final_path)
         logger.info(f"Merged {len(shard_paths)} shards, total seqs={len(merged_feats)} -> {final_path}")
 
 
@@ -357,7 +362,7 @@ def main():
         }
         out_path = out_paths[spec["name"]]
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
-        torch.save(payload, out_path)
+        atomic_torch_save(payload, out_path)
         logger.info(f"Saved {len(feat_dict)} sequences to {out_path}")
 
 

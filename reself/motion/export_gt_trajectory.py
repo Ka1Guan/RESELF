@@ -7,6 +7,7 @@ import numpy as np
 import torch
 from tqdm.auto import tqdm
 
+from reself.motion.file_io import atomic_torch_save
 from reself.paths import motion_data_path
 from reself.motion.datasets.representation_utils import matrix_to_pose9d
 
@@ -31,7 +32,7 @@ def parse_args():
 def resolve_out_path(motion_data_dir, split, out_path):
     if out_path not in [None, ""]:
         return out_path
-    return f"{motion_data_path(motion_data_dir)}/egoview_gt_raw_cam_traj_{split}_from_ego_extri.pt"
+    return f"{motion_data_path(motion_data_dir)}/reself_gt_raw_cam_traj_{split}_from_ego_extri.pt"
 
 
 def load_subset_seq_names(source_data_dir, split):
@@ -106,7 +107,7 @@ def main():
     out_dir = os.path.dirname(out_path)
     if out_dir not in ["", "."]:
         os.makedirs(out_dir, exist_ok=True)
-    torch.save(payload, out_path)
+    atomic_torch_save(payload, out_path)
 
     print(f"saved_to={out_path}")
     print(f"num_sequences={len(payload['feats'])}")

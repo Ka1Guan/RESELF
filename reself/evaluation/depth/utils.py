@@ -75,7 +75,7 @@ def get_vertical_colorbar(h, vmin, vmax, cmap_name="jet", label=None, cbar_preci
     fig.subplots_adjust(right=1.5)
     canvas = FigureCanvasAgg(fig)
     ax = fig.add_subplot(111)
-    cmap = mpl.cm.get_cmap(cmap_name)
+    cmap = mpl.colormaps[cmap_name]
     norm = mpl.colors.Normalize(vmin=vmin, vmax=vmax)
     tick_cnt = 6
     tick_loc = np.linspace(vmin, vmax, tick_cnt)
@@ -139,7 +139,7 @@ def colorize_optimized(
     x_normalized = (x_clipped - vmin.view(B,1,1)) / (vmax.view(B,1,1) - vmin.view(B,1,1) + 1e-6)
 
     # generate color map
-    cmap = mpl.cm.get_cmap(cmap_name)
+    cmap = mpl.colormaps[cmap_name]
     colormap = cmap(np.linspace(0, 1, 256))[:,:3]  # (256,3)
     colormap = torch.from_numpy(colormap).float().to(device)  # (256,3)
 

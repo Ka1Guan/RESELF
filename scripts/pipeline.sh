@@ -36,7 +36,10 @@ if [[ ! -f "${STAGE3_CKPT}" && -f "${STAGE3_DIR}/ckpts/best_model/pytorch_model.
 fi
 SCENE_INIT_CKPT="${SCENE_INIT_CKPT:-hf://yyfz233/Pi3X/model.safetensors}"
 MOTION_CONFIG="${MOTION_CONFIG:-${ROOT}/reself/motion/config.yaml}"
-MOTION_STATS="${MOTION_STATS:-${MOTION_DATA_DIR}/pi3_localroot_beta_ee_train_stats_80window.pt}"
+MOTION_STATS="${MOTION_STATS:-${MOTION_DATA_DIR}/reself_motion_stats_80window.pt}"
+if [[ ! -f "${MOTION_STATS}" && -f "${MOTION_DATA_DIR}/pi3_localroot_beta_ee_train_stats_80window.pt" ]]; then
+  MOTION_STATS="${MOTION_DATA_DIR}/pi3_localroot_beta_ee_train_stats_80window.pt"
+fi
 GT_FILENAME="${GT_FILENAME:-ee4d_bodyscene_val_gt_for_evaluation_pi3_localroot_frames80_stepmax10.pkl}"
 FRAME_SELECTION_FILE="${FRAME_SELECTION_FILE:-${ROOT}/assets/evaluation/frames80.txt}"
 RELPOSE_GT_DIR="${RELPOSE_GT_DIR:-${OUTPUTS}/protocol/pose_gt_val}"
@@ -222,8 +225,8 @@ case "${mode}" in
     ;;
   stage2-traj)
     require_file "${STAGE1_CKPT}"
-    target="${MOTION_DATA_DIR}/egoview_pi3_raw_cam_traj_val.pt"
-    if [[ -e "${target}" && "${OVERWRITE:-0}" != 1 ]]; then
+    target="${MOTION_DATA_DIR}/reself_raw_cam_traj_val.pt"
+    if [[ "${OVERWRITE:-0}" != 1 && ( -e "${target}" || -e "${MOTION_DATA_DIR}/egoview_pi3_raw_cam_traj_val.pt" ) ]]; then
       echo "[keep] ${target}; set OVERWRITE=1 to regenerate"; exit 0
     fi
     require_dir "${BODYSCENE_DIR}/val"
@@ -238,8 +241,8 @@ case "${mode}" in
       max_infer_frames=1000 sequence_selection_file=null frame_selection_file=null \
       overwrite=true \
       "gpu_ids=[$(seq -s, 0 $(( $(gpu_count "${DEPTH_GPUS}") - 1 )))]"
-    run mkdir -p "${DATA_DIR}/uniegomotion"
-    run cp "${output}/ee4d-pi3_camframe_rootpose-val_fullseq_max1000_rows.pt" "${target}"
+    run mkdir -p "${MOTION_DATA_DIR}"
+    run cp "${output}/reself_camframe_rootpose_ee4d-val_fullseq_max1000_rows.pt" "${target}"
     ;;
   stage2-offline-gt)
     run "${PYTHON_BIN}" -m reself.evaluation.motion.prepare_offline_gt "${uem_args[@]}"

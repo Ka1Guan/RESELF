@@ -62,7 +62,7 @@ pip install -e .
 
 ### 2. Download model weights
 
-The three stage checkpoints are available on [Hugging Face](https://huggingface.co/KaiGuan/RESELF). When you run the Viser demo for the first time, it automatically downloads the Stage 3 checkpoint and caches it locally. To download all checkpoints for stage-wise evaluation, run:
+The three stage checkpoints are available on [Hugging Face](https://huggingface.co/KaiGuan/RESELF). When you run the WebGL demo for the first time, it automatically downloads the Stage 3 checkpoint and caches it locally. To download all checkpoints for stage-wise evaluation, run:
 
 ```bash
 hf download KaiGuan/RESELF --local-dir model_weights
@@ -75,13 +75,12 @@ mkdir -p assets/smplx
 cp /path/to/SMPLX_NEUTRAL.npz assets/smplx/
 ```
 
-### 3. Run with Viser Demo
+### 3. Run with WebGL Demo
 
 ```bash
-python -m reself.visualization.scene \
+python -m reself.visualization.demo \
   --video assets/demo_videos/cooking.mp4 \
-  --smpl-root assets \
-  --output prediction.pkl
+  --smpl-root assets
 ```
 
 ## 📂 Dataset
@@ -156,11 +155,11 @@ data/EE4D-JSM/
 └── ee4d_motion_uniegomotion/
     ├── ee_train.pt
     ├── ee_val.pt
-    ├── egoview_gt_raw_cam_traj_train.pt
-    ├── egoview_pi3_raw_cam_traj_val.pt
-    ├── egoview_pi3_regtokens_train.pt
-    ├── egoview_pi3_regtokens_val.pt
-    └── pi3_localroot_beta_ee_train_stats_80window.pt
+    ├── reself_gt_raw_cam_traj_train.pt
+    ├── reself_raw_cam_traj_val.pt
+    ├── reself_regtokens_train.pt
+    ├── reself_regtokens_val.pt
+    └── reself_motion_stats_80window.pt
 ```
 
 ```bash

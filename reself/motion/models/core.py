@@ -1,7 +1,6 @@
 import torch
 from torch import nn
 import torch.nn.functional as F
-import ipdb
 
 from einops import rearrange
 
@@ -108,13 +107,3 @@ class DecoderBlock(nn.Module):
         x = self.attn2(x, kv_x=context, mask=context_mask) + x
         x = self.ff(x) + x
         return x
-
-
-if __name__ == "__main__":
-    dim = 768
-    heads = 24
-    num_enc_layers = 6
-    num_dec_layers = 4
-    b = 3
-
-    ipdb.set_trace()

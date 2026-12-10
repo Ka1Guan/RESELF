@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESELF · 3D Reconstruction</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, -apple-system, sans-serif; background: #10141a; color: #ecf0f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; }
+    .app { display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 100vh; min-height: 500px; }
+    .stage { position: relative; min-width: 0; background: radial-gradient(circle at 47% 45%, #273342, #11171f 70%); }
+    #viewport { width: 100%; height: 100%; display: block; cursor: grab; }
+    #viewport:active { cursor: grabbing; }
+    .brand { position: absolute; top: 26px; left: 32px; pointer-events: none; }
+    .brand strong { letter-spacing: .17em; font-size: 15px; }
+    .brand small { display: block; margin-top: 7px; color: #a7b5c2; font-size: 12px; }
+    .hint { position: absolute; left: 32px; bottom: 24px; color: #b4c0cb; font-size: 12px; pointer-events: none; }
+    .panel { display: flex; flex-direction: column; gap: 23px; padding: 27px 22px; background: #181e26; border-left: 1px solid #34404b; overflow-y: auto; }
+    h1 { margin: 0; font-weight: 550; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+    .subtitle { margin: 5px 0 0; color: #97a7b4; font-size: 12px; }
+    .video { aspect-ratio: 4 / 3; width: 100%; object-fit: contain; background: #0a0e12; border-radius: 8px; }
+    .playback { display: flex; align-items: center; gap: 12px; }
+    button { font: inherit; color: inherit; background: #293641; border: 1px solid #455766; border-radius: 7px; padding: 8px 11px; cursor: pointer; }
+    button:hover { background: #344858; }
+    #play { width: 65px; }
+    .playback input { min-width: 0; flex: 1; }
+    .frame { color: #b7c7d1; font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
+    input[type="range"] { accent-color: #e4a761; }
+    .heading { color: #adbecb; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; margin-bottom: 11px; }
+    .layers { display: grid; gap: 13px; }
+    label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #dae3e9; cursor: pointer; }
+    label input { accent-color: #e4a761; }
+    .sliders { display: grid; gap: 19px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 13px; color: #dae3e9; }
+    .sliders input { width: 100%; margin: 10px 0 0; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    #loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #e3ebf0; font-size: 13px; text-align: center; max-width: 80%; }
+    @media (max-width: 780px) { body { overflow: auto; } .app { grid-template-columns: 1fr; grid-template-rows: 60vh auto; min-height: 100vh; } .panel { border-left: 0; border-top: 1px solid #34404b; } }
+  </style>
+  <script type="importmap">
+    {"imports": {"three": "./vendor/three.module.js", "three/addons/controls/ArcballControls.js": "./vendor/ArcballControls.js"}}
+  </script>
+</head>
+<body>
+  <main class="app">
+    <section class="stage" aria-label="Interactive reconstruction">
+      <canvas id="viewport"></canvas>
+      <div class="brand"><strong>RESELF</strong><small>Scene &amp; motion</small></div>
+      <div id="loading">Loading reconstruction…</div>
+      <div class="hint">Drag to orbit 360° · Scroll to zoom · Right-drag to pan</div>
+    </section>
+    <aside class="panel">
+      <header><h1 id="title">Reconstruction</h1><p class="subtitle" id="details"></p></header>
+      <img class="video" id="input-frame" alt="Input video frame">
+      <div class="playback"><button id="play" type="button">Play</button><input id="timeline" type="range" min="0" value="0" aria-label="Frame"><span class="frame" id="frame-number">0 / 0</span></div>
+      <div><div class="heading">Layers</div><div class="layers">
+        <label><input type="checkbox" data-layer="body" checked>Body</label>
+        <label><input type="checkbox" data-layer="scene" checked>Scene points</label>
+        <label><input type="checkbox" data-layer="path" checked>Camera path</label>
+        <label><input type="checkbox" data-layer="camera" checked>Camera frustum</label>
+        <label><input type="checkbox" id="scene-overlay" checked>Accumulate scene points</label>
+        <label><input type="checkbox" id="body-overlay">Accumulate body meshes</label>
+      </div></div>
+      <div class="sliders">
+        <div><div class="slider-label"><label for="point-size">Point size</label><output id="point-size-value" for="point-size">12 mm</output></div><input id="point-size" type="range" min="0.002" max="0.04" step="0.002" value="0.012"></div>
+        <div><div class="slider-label"><label for="confidence">Confidence percentile</label><output id="confidence-value" for="confidence">0%</output></div><input id="confidence" type="range" min="0" max="95" step="5" value="0"></div>
+      </div>
+      <div class="actions"><button id="reset" type="button">Reset view</button></div>
+    </aside>
+  </main>
+  <script type="module" src="./viewer.js"></script>
+</body>
+</html>

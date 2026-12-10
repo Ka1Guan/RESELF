@@ -6,6 +6,7 @@ import torch
 from loguru import logger
 from tqdm.auto import tqdm
 
+from reself.motion.file_io import atomic_torch_save
 from reself.paths import motion_data_path
 from reself.motion.config import get_cfg
 from reself.motion.datasets.ee4d_motion_dataset import EE4D_Motion_Dataset
@@ -65,7 +66,7 @@ def main():
     }
 
     os.makedirs(os.path.dirname(out_file), exist_ok=True)
-    torch.save(stats, out_file)
+    atomic_torch_save(stats, out_file)
     logger.info(f"Saved stats to {out_file}")
 
 

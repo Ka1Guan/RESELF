@@ -13,7 +13,7 @@ from reself.paths import motion_data_path
 ROOT = Path(__file__).resolve().parents[2]
 SCENE_CONFIG = ROOT / "reself/training/configs/model/scene.yaml"
 MOTION_CONFIG = ROOT / "reself/motion/config.yaml"
-STATS_FILENAME = "pi3_localroot_beta_ee_train_stats_80window.pt"
+STATS_FILENAME = "reself_motion_stats_80window.pt"
 TRAJECTORY_SUFFIX = "val_fullseq_max1000_rows"
 
 
@@ -37,10 +37,16 @@ def run(command, env):
     subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
-def export_tokens(args, env, split, motion_dir):
-    output = motion_dir / f"egoview_pi3_regtokens_{split}.pt"
+def keep_existing(args, output):
     if output.is_file() and not args.overwrite:
         print(f"Keeping {output}", flush=True)
+        return True
+    return False
+
+
+def export_tokens(args, env, split, motion_dir):
+    output = motion_dir / f"reself_regtokens_{split}.pt"
+    if keep_existing(args, output):
         return
 
     common = [
@@ -85,17 +91,16 @@ def export_tokens(args, env, split, motion_dir):
 
     run([*common, "--num_shards", str(len(args.gpus)), "--shard_id", "0", "--merge_shards"], env)
     for shard_id in range(len(args.gpus)):
-        (motion_dir / f"egoview_pi3_regtokens_{split}.shard{shard_id:02d}of{len(args.gpus):02d}.pt").unlink()
+        (motion_dir / f"reself_regtokens_{split}.shard{shard_id:02d}of{len(args.gpus):02d}.pt").unlink()
 
 
 def export_val_trajectory(args, env, motion_dir):
-    target = motion_dir / "egoview_pi3_raw_cam_traj_val.pt"
-    if target.is_file() and not args.overwrite:
-        print(f"Keeping {target}", flush=True)
+    target = motion_dir / "reself_raw_cam_traj_val.pt"
+    if keep_existing(args, target):
         return
 
     output_dir = ROOT / "outputs/evaluation/stage1/trajectory"
-    source = output_dir / f"ee4d-pi3_camframe_rootpose-{TRAJECTORY_SUFFIX}.pt"
+    source = output_dir / f"reself_camframe_rootpose_ee4d-{TRAJECTORY_SUFFIX}.pt"
     command = [
         sys.executable, "-m", "reself.evaluation.pose.export",
         "evaluation=export-trajectory",
@@ -137,8 +142,8 @@ def main():
     env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
     motion_dir.mkdir(parents=True, exist_ok=True)
 
-    train_trajectory = motion_dir / "egoview_gt_raw_cam_traj_train.pt"
-    if args.overwrite or not train_trajectory.is_file():
+    train_trajectory = motion_dir / "reself_gt_raw_cam_traj_train.pt"
+    if not keep_existing(args, train_trajectory):
         command = [
             sys.executable, "-m", "reself.motion.export_gt_trajectory",
             "--split", "train", "--motion_data_dir", str(args.data_root),
@@ -153,16 +158,16 @@ def main():
     export_val_trajectory(args, env, motion_dir)
 
     stats = motion_dir / STATS_FILENAME
-    if args.overwrite or not stats.is_file():
+    if not keep_existing(args, stats):
         command = [sys.executable, "-m", "reself.motion.save_stats", "CONFIG", str(MOTION_CONFIG)]
         if args.overwrite:
             command.insert(3, "--overwrite")
         run(command, env)
 
     required_files = (
-        "ee_train.pt", "ee_val.pt", "egoview_gt_raw_cam_traj_train.pt",
-        "egoview_pi3_raw_cam_traj_val.pt", "egoview_pi3_regtokens_train.pt",
-        "egoview_pi3_regtokens_val.pt", STATS_FILENAME,
+        "ee_train.pt", "ee_val.pt", "reself_gt_raw_cam_traj_train.pt",
+        "reself_raw_cam_traj_val.pt", "reself_regtokens_train.pt",
+        "reself_regtokens_val.pt", STATS_FILENAME,
     )
     missing = [str(motion_dir / name) for name in required_files if not (motion_dir / name).is_file()]
     if missing:

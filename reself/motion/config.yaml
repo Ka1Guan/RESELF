@@ -1,7 +1,7 @@
 DATA:
   DATASET_NAME: ee4d
   REPRE_TYPE: pi3_localroot_beta
-  STATS_FILENAME: pi3_localroot_beta_ee_train_stats_80window.pt
+  STATS_FILENAME: reself_motion_stats_80window.pt
   COND_BETAS: False
   COND_IMG_FEAT: True
   COND_TRAJ: True

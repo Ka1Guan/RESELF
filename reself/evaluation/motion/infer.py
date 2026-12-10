@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from tqdm.auto import tqdm
 
-from reself.paths import geometry_checkpoint_path, motion_checkpoint_path, motion_data_path, OUTPUTS
+from reself.paths import geometry_checkpoint_path, motion_checkpoint_path, motion_data_path, motion_file_path, OUTPUTS
 
 
 from reself.motion.datasets.ee4d_motion_dataset import EE4D_Motion_Dataset
@@ -141,7 +141,7 @@ def _load_gt_window_tasks(args, gt=None):
 def _device_autocast_dtype(device):
     if not str(device).startswith("cuda"):
         return torch.float32, False
-    major = torch.cuda.get_device_capability(device=device)[0]
+    major = torch.cuda.get_device_capability(device=None if str(device) == "cuda" else device)[0]
     return (torch.bfloat16 if major >= 8 else torch.float16), True
 
 
@@ -173,7 +173,7 @@ def _load_source_uem_online_model(args):
         ckpt=args.scene_checkpoint,
         uem_exp_path=args.motion_exp_dir,
         uem_ckpt_path=args.motion_checkpoint,
-        uem_stats_path=os.path.join(motion_data_path(args.data_dir), args.stats_filename),
+        uem_stats_path=motion_file_path(args.data_dir, args.stats_filename),
         freeze_pi3=True,
         train_uem=False,
         train_camera_head=False,
@@ -398,7 +398,7 @@ def main():
     )
     parser.add_argument("--split", default="val")
     parser.add_argument("--window", type=int, default=80)
-    parser.add_argument("--stats_filename", default="pi3_localroot_beta_ee_train_stats_80window.pt")
+    parser.add_argument("--stats_filename", default="reself_motion_stats_80window.pt")
     parser.add_argument("--gt_filename", default="ee4d_bodyscene_val_gt_for_evaluation_pi3_localroot_frames80_stepmax10.pkl")
     parser.add_argument("--metric_profile", default="legacy", choices=["legacy", "pi3_camframe", "evo"])
     parser.add_argument("--device", default="cuda")

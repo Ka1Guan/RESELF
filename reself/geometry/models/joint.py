@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 
 from .scene import SceneModel
-from reself.paths import motion_checkpoint_path, motion_data_path, MOTION_CONFIG, ROOT, OUTPUTS
+from reself.paths import motion_checkpoint_path, motion_file_path, MOTION_CONFIG, ROOT, OUTPUTS
 
 
 from reself.motion.datasets.feats import PI3_CAMERA_TO_UEM_HEAD_ROT
@@ -84,14 +84,14 @@ class MotionLossBridge(nn.Module):
         if not bool(model_cfg.get("PREDICT_XSTART", True)):
             raise ValueError("MotionLossBridge currently expects PREDICT_XSTART=True.")
 
-        stats_filename = data_cfg.get("STATS_FILENAME") or "pi3_localroot_beta_ee_train_stats_80window.pt"
+        stats_filename = data_cfg.get("STATS_FILENAME") or "reself_motion_stats_80window.pt"
         data_dir = os.environ.get("EE4D_JSM_ROOT") or os.environ.get("DATA_DIR") or data_cfg.get("DATA_DIR")
         if not data_dir:
             data_dir = ROOT / "data" / "ee4d_motion"
         self.stats_path = (
             os.environ.get("MOTION_STATS") or os.environ.get("UEM_STATS")
             or stats_path
-            or os.path.join(motion_data_path(data_dir), stats_filename)
+            or motion_file_path(data_dir, stats_filename)
         )
         if stats is None:
             stats = torch.load(self.stats_path, map_location="cpu", weights_only=False)

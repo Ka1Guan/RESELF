@@ -1,5 +1,6 @@
 import os
 import os.path as osp
+from hashlib import sha256
 
 import numpy as np
 import torch
@@ -17,7 +18,7 @@ class JointDataset(BaseDataset):
         data_root=None,
         split=None,
         uem_data_dir="data/ee4d_motion",
-        uem_stats_filename="pi3_localroot_beta_ee_train_stats_80window.pt",
+        uem_stats_filename="reself_motion_stats_80window.pt",
         uem_traj_feat_type="raw_cam_traj",
         uem_window=80,
         return_uem_online_motion_inputs=False,
@@ -59,9 +60,10 @@ class JointDataset(BaseDataset):
             ]
         )
 
-        cache_path = osp.join("data", "dataset_cache", f"ee4d_uem_{self.split}_{self.uem_window}_frames.npy")
-        if osp.exists(cache_path):
-            cache = np.load(cache_path, allow_pickle=True).item()
+        data_id = sha256(osp.realpath(self.data_root).encode()).hexdigest()[:12]
+        cache_path = osp.join("data", "dataset_cache", f"ee4d_uem_{self.split}_{data_id}_{self.uem_window}_frames.npy")
+        cache = np.load(cache_path, allow_pickle=True).item() if osp.exists(cache_path) else {}
+        if list(cache.get("sequences", [])) == self.sequences:
             self.sequence_frame_table = cache["sequence_frame_table"]
             self.window_records = cache["window_records"]
         else:
@@ -97,11 +99,12 @@ class JointDataset(BaseDataset):
         return {int(frame_id): (rgb_path, cam_path, depth_path) for frame_id, rgb_path, cam_path, depth_path in records}
 
     def _load_or_scan_sequence_frame_table(self, bodyscene_sequences):
-        base_cache_path = osp.join("data", "dataset_cache", f"ee4d_{self.split}_frames.npy")
+        data_id = sha256(osp.realpath(self.data_root).encode()).hexdigest()[:12]
+        base_cache_path = osp.join("data", "dataset_cache", f"ee4d_{self.split}_{data_id}_frames.npy")
         if osp.exists(base_cache_path):
             cache = np.load(base_cache_path, allow_pickle=True).item()
             base_tables = cache.get("sequence_frame_table")
-            if base_tables is not None and len(base_tables) == len(bodyscene_sequences):
+            if base_tables is not None and list(cache.get("sequences", [])) == bodyscene_sequences:
                 base_by_seq = {
                     seq: self._records_to_frame_table(base_tables[idx])
                     for idx, seq in enumerate(bodyscene_sequences)

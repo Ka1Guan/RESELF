@@ -65,8 +65,14 @@ fi
 
 run_train=1
 run_val=1
-train_target="${MOTION_DATA_DIR}/egoview_pi3_regtokens_train.pt"
-val_target="${MOTION_DATA_DIR}/egoview_pi3_regtokens_val.pt"
+train_target="${MOTION_DATA_DIR}/reself_regtokens_train.pt"
+val_target="${MOTION_DATA_DIR}/reself_regtokens_val.pt"
+if [[ "${OVERWRITE}" != "1" && ! -e "${train_target}" && -e "${MOTION_DATA_DIR}/egoview_pi3_regtokens_train.pt" ]]; then
+  train_target="${MOTION_DATA_DIR}/egoview_pi3_regtokens_train.pt"
+fi
+if [[ "${OVERWRITE}" != "1" && ! -e "${val_target}" && -e "${MOTION_DATA_DIR}/egoview_pi3_regtokens_val.pt" ]]; then
+  val_target="${MOTION_DATA_DIR}/egoview_pi3_regtokens_val.pt"
+fi
 if [[ "${OVERWRITE}" != "1" && -e "${train_target}" ]]; then
   echo "[keep] ${train_target} already exists"
   run_train=0

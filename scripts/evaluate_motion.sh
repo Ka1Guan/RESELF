@@ -28,7 +28,7 @@ OUTPUT_DIR="${OUTPUT_DIR:-${PROJECT_DIR}/outputs/evaluation/stage3/motion}"
 GT_FILENAME="${GT_FILENAME:-ee4d_bodyscene_val_gt_for_evaluation_pi3_localroot_frames80_stepmax10.pkl}"
 EVAL_MODE="${EVAL_MODE:-gt_windows}"
 WINDOW="${WINDOW:-80}"
-STATS_FILENAME="${STATS_FILENAME:-pi3_localroot_beta_ee_train_stats_80window.pt}"
+STATS_FILENAME="${STATS_FILENAME:-reself_motion_stats_80window.pt}"
 LOAD_IMG_SIZE="${LOAD_IMG_SIZE:-448}"
 BATCH_SIZE="${BATCH_SIZE:-1}"
 METRIC_PROFILE="${METRIC_PROFILE:-legacy}"
@@ -38,6 +38,9 @@ LOG_DIR="${LOG_DIR:-${OUTPUT_DIR}/logs}"
 export MOTION_EXP_DIR="${MOTION_EXP_DIR}"
 export DATA_DIR
 export MOTION_STATS="${MOTION_STATS:-${MOTION_DATA_DIR}/${STATS_FILENAME}}"
+if [[ ! -f "${MOTION_STATS}" && "${STATS_FILENAME}" == reself_motion_stats_80window.pt && -f "${MOTION_DATA_DIR}/pi3_localroot_beta_ee_train_stats_80window.pt" ]]; then
+  export MOTION_STATS="${MOTION_DATA_DIR}/pi3_localroot_beta_ee_train_stats_80window.pt"
+fi
 
 cd "${PROJECT_DIR}"
 

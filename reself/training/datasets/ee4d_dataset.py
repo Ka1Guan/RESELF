@@ -1,6 +1,7 @@
 
 import os
 import os.path as osp
+from hashlib import sha256
 import numpy as np
 from PIL import Image
 
@@ -37,14 +38,15 @@ class EE4DDataset(BaseDataset):
             seq for seq in os.listdir(self.data_root)
             if osp.isdir(osp.join(self.data_root, seq))
         ])
-        cache_path = osp.join('data', 'dataset_cache', f'ee4d_{self.split}_frames.npy')
-        if osp.exists(cache_path):
-            cache = np.load(cache_path, allow_pickle=True).item()
+        data_id = sha256(osp.realpath(self.data_root).encode()).hexdigest()[:12]
+        cache_path = osp.join('data', 'dataset_cache', f'ee4d_{self.split}_{data_id}_frames.npy')
+        cache = np.load(cache_path, allow_pickle=True).item() if osp.exists(cache_path) else {}
+        if list(cache.get('sequences', [])) == self.sequences:
             self.sequence_frame_table = cache['sequence_frame_table']
         else:
             self.sequence_frame_table = [self._scan_sequence(seq) for seq in self.sequences]
             os.makedirs(osp.dirname(cache_path), exist_ok=True)
-            np.save(cache_path, {'sequence_frame_table': self.sequence_frame_table}, allow_pickle=True)
+            np.save(cache_path, {'sequences': self.sequences, 'sequence_frame_table': self.sequence_frame_table}, allow_pickle=True)
 
         if self.verbose:
             print(f'[{self.dataset_label}] Sequences: {self.sequences[:10]}')

@@ -2,7 +2,7 @@ import os
 
 import torch
 
-from reself.paths import motion_data_path
+from reself.paths import motion_file_path
 from reself.motion.datasets.canonicalization import get_a_canonicalized_segment_pi3
 from reself.motion.datasets.representation_utils import (
     _compute_global_body_T,
@@ -15,10 +15,10 @@ class MotionTargetBuilder:
     def __init__(
         self,
         data_dir,
-        stats_filename="pi3_localroot_beta_ee_train_stats_80window.pt",
+        stats_filename="reself_motion_stats_80window.pt",
         smpl_root=None,
     ):
-        self.stats_path = os.environ.get("MOTION_STATS") or os.environ.get("UEM_STATS") or os.path.join(motion_data_path(data_dir), stats_filename)
+        self.stats_path = os.environ.get("MOTION_STATS") or os.environ.get("UEM_STATS") or motion_file_path(data_dir, stats_filename)
         stats = torch.load(self.stats_path, map_location="cpu", weights_only=False)
         self.motion_mean = stats["motion_mean"].float()
         self.motion_std = torch.where(stats["motion_std"].float().abs() < 1e-8, torch.ones_like(stats["motion_std"]).float(), stats["motion_std"].float())

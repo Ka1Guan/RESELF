@@ -2,7 +2,7 @@ import os
 
 import torch
 from loguru import logger
-from reself.paths import motion_data_path
+from reself.paths import motion_data_path, motion_file_candidates, motion_file_path
 from reself.motion.datasets.representation_utils import matrix_to_pose9d, pose9d_to_matrix
 from reself.motion.utils.torch_utils import to_tensor
 
@@ -43,22 +43,18 @@ def resolve_traj_feat_candidates(data_dir: str, split: str, traj_feat_type: str)
     if traj_feat_type == "vggt_camtraj":
         return [f"{motion_data_path(data_dir)}/egoview_vggt_camtraj_{split}.pt"]
     if traj_feat_type == "pi3_camtraj":
-        return [f"{motion_data_path(data_dir)}/egoview_pi3_camtraj_{split}.pt"]
+        return [str(path) for path in motion_file_candidates(data_dir, f"reself_camtraj_{split}.pt")]
     if traj_feat_type in PI3_ROOTPOSE_TRAJ_FEAT_TYPES:
         if traj_feat_type == "gt_raw_cam_traj":
-            return [f"{motion_data_path(data_dir)}/egoview_gt_raw_cam_traj_{split}.pt"]
+            return [str(path) for path in motion_file_candidates(data_dir, f"reself_gt_raw_cam_traj_{split}.pt")]
         if traj_feat_type == "pi3_raw_cam_traj":
-            return [f"{motion_data_path(data_dir)}/egoview_pi3_raw_cam_traj_{split}.pt"]
+            return [str(path) for path in motion_file_candidates(data_dir, f"reself_raw_cam_traj_{split}.pt")]
         if traj_feat_type == "raw_cam_traj":
             if split == "train":
-                return [
-                    f"{motion_data_path(data_dir)}/egoview_gt_raw_cam_traj_train.pt",
-                    f"{motion_data_path(data_dir)}/egoview_pi3_raw_cam_traj_train.pt",
-                ]
-            return [
-                f"{motion_data_path(data_dir)}/egoview_pi3_raw_cam_traj_val.pt",
-                f"{motion_data_path(data_dir)}/egoview_gt_raw_cam_traj_val.pt",
-            ]
+                names = ("reself_gt_raw_cam_traj_train.pt", "reself_raw_cam_traj_train.pt")
+            else:
+                names = ("reself_raw_cam_traj_val.pt", "reself_gt_raw_cam_traj_val.pt")
+            return [str(path) for name in names for path in motion_file_candidates(data_dir, name)]
     raise AttributeError(f"Unknown trajectory feat type: {traj_feat_type}")
 
 
@@ -162,13 +158,13 @@ class ImageFeats(object):
             return
 
         if self.img_feat_type in ["pi3_imgreg"]:
-            processed_path = f"{motion_data_path(self.data_dir)}/egoview_pi3_imgreg_{self.split}.pt"
+            processed_path = motion_file_path(self.data_dir, f"reself_imgreg_{self.split}.pt")
             logger.info(f"Loading pi3 imgreg feats from {processed_path}.")
             self.ego_img_feats = torch.load(processed_path, weights_only=False)
             return
 
         if self.img_feat_type in ["pi3_regtokens"]:
-            processed_path = f"{motion_data_path(self.data_dir)}/egoview_pi3_regtokens_{self.split}.pt"
+            processed_path = motion_file_path(self.data_dir, f"reself_regtokens_{self.split}.pt")
             logger.info(f"Loading pi3 register tokens from {processed_path}.")
             self.ego_img_feats = torch.load(processed_path, weights_only=False)
             return

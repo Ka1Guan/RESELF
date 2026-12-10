@@ -69,7 +69,7 @@ def infer_cameras_c2w_local(filelist, model, hydra_cfg):
     if hydra_cfg.device.startswith("cuda"):
         dtype = (
             torch.bfloat16
-            if torch.cuda.get_device_capability(device=hydra_cfg.device)[0] >= 8
+            if torch.cuda.get_device_capability()[0] >= 8
             else torch.float16
         )
         autocast_enabled = True
@@ -92,7 +92,7 @@ def infer_cameras_c2w_local(filelist, model, hydra_cfg):
 
 
 def build_output_path(output_dir: str, dataset_name: str, save_suffix: str | None) -> str:
-    filename = f"{dataset_name}-pi3_camframe_rootpose"
+    filename = f"reself_camframe_rootpose_{dataset_name}"
     if save_suffix is not None:
         filename += f"-{save_suffix}"
     return osp.join(output_dir, f"{filename}.pt")
@@ -188,7 +188,7 @@ def build_output_payload(
     worker_name: str | None = None,
 ):
     meta = {
-        "feature_name": "pi3_camframe_rootpose",
+        "feature_name": "reself_camframe_rootpose",
         "feature_kind": "camtraj",
         "export_mode": run_cfg["export_mode"],
         "representation": "pi3_camera_pose_rot6d_trans",
@@ -435,14 +435,14 @@ def main(hydra_cfg: DictConfig):
         if export_mode == "gt_window":
             task_list = gt_tasks_all
             logger.info(
-                f"[{idx_dataset}/{len(all_export_datasets)}] Exporting pi3_camframe_rootpose on "
+                f"[{idx_dataset}/{len(all_export_datasets)}] Exporting reself_camframe_rootpose on "
                 f"{dataset_name} for {len(task_list)} GT windows..."
             )
         else:
             seq_list = get_all_sequences(dataset_info)
             seq_list = filter_sequence_list(seq_list, selected_seq_list)
             logger.info(
-                f"[{idx_dataset}/{len(all_export_datasets)}] Exporting pi3_camframe_rootpose on "
+                f"[{idx_dataset}/{len(all_export_datasets)}] Exporting reself_camframe_rootpose on "
                 f"{dataset_name} for {len(seq_list)} sequences..."
             )
 
@@ -527,7 +527,7 @@ def main(hydra_cfg: DictConfig):
             merge_shards(shard_paths, output_path, hydra_cfg.keep_shards)
             logger.info(f"Merged {len(shard_paths)} shards -> {output_path}")
         else:
-            device = hydra_cfg.device if hydra_cfg.device != "cuda" or not gpu_ids else f"cuda:{gpu_ids[0]}"
+            device = f"cuda:{gpu_ids[0] if gpu_ids else 0}" if hydra_cfg.device == "cuda" else hydra_cfg.device
             logger.info(f"Using single-process export on {device}.")
             if export_mode == "gt_window":
                 payload = _process_gt_windows(

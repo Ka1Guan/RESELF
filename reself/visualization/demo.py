@@ -95,6 +95,42 @@ def _sample_scene_points(
     return sampled_points, sampled_colors
 
 
+def _sample_scene_frames(
+    points: torch.Tensor, conf: torch.Tensor, colors: np.ndarray
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Keep one confident pixel per 2x2 cell for each video frame."""
+    sampled_frames = []
+    for frame_idx in range(len(points)):
+        frame_points = points[frame_idx].detach().float().cpu().numpy()
+        frame_conf = conf[frame_idx].detach().float().cpu().numpy()
+        height, width = frame_conf.shape
+        height -= height % 2
+        width -= width % 2
+        frame_points = frame_points[:height, :width]
+        frame_conf = frame_conf[:height, :width]
+        frame_colors = colors[frame_idx, :height, :width]
+
+        valid = np.isfinite(frame_points).all(axis=-1) & np.isfinite(frame_conf)
+        scores = np.where(valid, frame_conf, -np.inf)
+        cell_scores = np.stack(
+            (scores[::2, ::2], scores[::2, 1::2],
+             scores[1::2, ::2], scores[1::2, 1::2]),
+            axis=-1,
+        )
+        choice = cell_scores.argmax(axis=-1)
+        rows, cols = np.indices(choice.shape)
+        selected_rows = rows * 2 + choice // 2
+        selected_cols = cols * 2 + choice % 2
+        selected_valid = np.isfinite(cell_scores.max(axis=-1))
+        selected_scores = cell_scores.max(axis=-1)[selected_valid]
+        ranking = np.argsort(selected_scores)[::-1]
+        sampled_frames.append((
+            np.ascontiguousarray(frame_points[selected_rows, selected_cols][selected_valid][ranking], dtype=np.float32),
+            np.ascontiguousarray(frame_colors[selected_rows, selected_cols][selected_valid][ranking], dtype=np.uint8),
+        ))
+    return sampled_frames
+
+
 def _resolve_checkpoint(checkpoint: str | Path) -> Path:
     location = str(checkpoint)
     if location.startswith("hf://"):
@@ -148,7 +184,7 @@ def _predict_video(args) -> dict:
     head_poses, smpl_params, _ = repre_to_full_sequence(
         "pi3_localroot_beta", motion, traj_repre, smpl, None, None
     )
-    joints, vertices, _ = evaluate_smpl(smpl, smpl_params, max_parallel_smpl_evals=window)
+    _, vertices, _ = evaluate_smpl(smpl, smpl_params, max_parallel_smpl_evals=window)
 
     camera_poses = pred["camera_poses"][0].cpu().float()
     motion_rotation = camera_poses[0, :3, :3] @ PI3_CAMERA_TO_UEM_HEAD_ROT
@@ -157,14 +193,13 @@ def _predict_video(args) -> dict:
     head_poses[:, :3, :3] = motion_rotation[None] @ head_poses[:, :3, :3]
     head_poses[:, :3, 3] = (motion_rotation @ head_poses[:, :3, 3].T).T + translation
     vertices = (motion_rotation @ vertices.float().transpose(1, 2)).transpose(1, 2) + translation
-    # The reconstruction uses the camera coordinate system. Use the body's
-    # median pelvis-to-neck direction to orient the interactive display.
-    torso_up = joints[:, 12] - joints[:, 0]
-    up_direction = motion_rotation @ torso_up.median(dim=0).values
     scene = pred["pi3_outputs"]
     pointcloud, pointcloud_colors = _sample_scene_points(
         scene["points"][0], scene["conf"][0, ..., 0], frames,
         max_points=args.max_points, conf_quantile=args.conf_quantile,
+    )
+    scene_frames = _sample_scene_frames(
+        scene["points"][0], scene["conf"][0, ..., 0], frames
     )
     return {
         "seq_name": args.video.name,
@@ -176,9 +211,10 @@ def _predict_video(args) -> dict:
         "verts_raw": vertices.numpy(),
         "faces": np.asarray(smpl.faces, dtype=np.int32),
         "camera_T": camera_poses.numpy(),
-        "up_direction": up_direction.numpy(),
         "pointcloud": pointcloud,
         "pointcloud_colors": pointcloud_colors,
+        "scene_frames": scene_frames,
+        "scene_confidence_sorted": True,
     }
 
 
@@ -210,7 +246,8 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8084)
     parser.add_argument("--fps", type=float, help="Override playback speed")
     parser.add_argument("--output", type=Path, help="Optional prediction file (.pkl)")
-    parser.add_argument("--dry-run", "--dry_run", action="store_true", help="Predict without starting Viser")
+    parser.add_argument("--web-dir", type=Path, help="Directory for generated WebGL demos (default: outputs/demo)")
+    parser.add_argument("--dry-run", "--dry_run", action="store_true", help="Predict without starting the viewer")
     args = parser.parse_args()
 
     if args.start_frame < 0 or any(
@@ -240,38 +277,26 @@ def main() -> None:
         joblib.dump(result, output, compress=3)
         print(f"Saved prediction to {output}", flush=True)
 
+    scene_point_count = (
+        sum(len(points) for points, _ in result["scene_frames"])
+        if "scene_frames" in result else len(result["pointcloud"])
+    )
     print(
         f"Predicted {len(result['verts_raw'])} body meshes, {len(result['camera_T'])} camera poses, "
-        f"and {len(result['pointcloud'])} scene points.",
+        f"and {scene_point_count} scene points.",
         flush=True,
     )
     if args.dry_run:
         return
 
-    from reself.visualization.viewer import SceneViewer
+    from reself.visualization.webgl import export_demo, serve_demo
 
-    viewer = SceneViewer(
-        seq_key=result["seq_name"],
-        traj_T_raw=np.asarray(result["traj_raw"], dtype=np.float32),
-        verts_raw=np.asarray(result["verts_raw"], dtype=np.float32),
-        faces=result["faces"],
-        pointcloud=result["pointcloud"],
-        pointcloud_colors=result["pointcloud_colors"],
-        raw_camera_T=np.asarray(result["camera_T"], dtype=np.float32),
-        rgb_frames=result.get("rgb_frames"),
-        frame_indices=result.get("frame_indices"),
-        up_direction=result.get("up_direction"),
-        host=args.host,
-        port=args.port,
-        initial_fps=args.fps if args.fps is not None else result.get("fps", 10.0),
-        camera_stride=5,
-    )
+    directory = export_demo(result, fps=args.fps, web_dir=args.web_dir)
+    print(f"Exported interactive demo to {directory}", flush=True)
     try:
-        viewer.run()
+        serve_demo(directory, args.host, args.port)
     except KeyboardInterrupt:
         pass
-    finally:
-        viewer.server.stop()
 
 
 if __name__ == "__main__":

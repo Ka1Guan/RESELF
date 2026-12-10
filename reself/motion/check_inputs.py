@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 
-from reself.paths import motion_checkpoint_path, motion_data_path
+from reself.paths import motion_checkpoint_path, motion_data_path, motion_file_path
 EXP_NAME = "stage2"
 
 
@@ -78,32 +78,32 @@ def dependency_rows(args):
         ),
         (
             "normalization stats",
-            uem_dir / "pi3_localroot_beta_ee_train_stats_80window.pt",
+            motion_file_path(args.data_dir, "reself_motion_stats_80window.pt"),
             "reself.motion.save_stats",
         ),
     ]
     train = [
         ("train motion", uem_dir / "ee_train.pt", "reself.motion.prepare_data"),
         ("validation motion", uem_dir / "ee_val.pt", "reself.motion.prepare_data"),
-        ("train scene register tokens", uem_dir / "egoview_pi3_regtokens_train.pt", "reself.motion.export_features"),
-        ("validation scene register tokens", uem_dir / "egoview_pi3_regtokens_val.pt", "reself.motion.export_features"),
+        ("train scene register tokens", motion_file_path(args.data_dir, "reself_regtokens_train.pt"), "reself.motion.export_features"),
+        ("validation scene register tokens", motion_file_path(args.data_dir, "reself_regtokens_val.pt"), "reself.motion.export_features"),
         (
             "train GT raw camera trajectory",
-            uem_dir / "egoview_gt_raw_cam_traj_train.pt",
+            motion_file_path(args.data_dir, "reself_gt_raw_cam_traj_train.pt"),
             "reself.motion.export_gt_trajectory",
         ),
         (
             "validation predicted camera trajectory",
-            uem_dir / "egoview_pi3_raw_cam_traj_val.pt",
+            motion_file_path(args.data_dir, "reself_raw_cam_traj_val.pt"),
             "reself.evaluation.pose.export",
         ),
     ]
     test = [
         ("validation motion", uem_dir / "ee_val.pt", "reself.motion.prepare_data"),
-        ("validation scene register tokens", uem_dir / "egoview_pi3_regtokens_val.pt", "reself.motion.export_features"),
+        ("validation scene register tokens", motion_file_path(args.data_dir, "reself_regtokens_val.pt"), "reself.motion.export_features"),
         (
             "validation predicted camera trajectory",
-            uem_dir / "egoview_pi3_raw_cam_traj_val.pt",
+            motion_file_path(args.data_dir, "reself_raw_cam_traj_val.pt"),
             "reself.evaluation.pose.export",
         ),
         (
@@ -114,17 +114,6 @@ def dependency_rows(args):
         ("Motion checkpoint", Path(args.motion_checkpoint), "reself.training.train_motion"),
     ]
     upstream = [
-        ("raw EE4D-Motion directory", Path(args.data_dir) / "ee4d_motion", "raw ee4d_motion.zip"),
-        (
-            "EgoExo4D take metadata",
-            Path(args.data_dir) / "takes.json",
-            "raw/processed EE4D-Motion package",
-        ),
-        (
-            "EE4D split metadata",
-            Path(args.data_dir) / "annotations" / "splits.json",
-            "raw/processed EE4D-Motion package",
-        ),
         ("BodyScene train", Path(args.bodyscene_dir) / "train", "source RGB and camera/info_*.json"),
         ("BodyScene val", Path(args.bodyscene_dir) / "val", "source RGB and camera/info_*.json"),
         (

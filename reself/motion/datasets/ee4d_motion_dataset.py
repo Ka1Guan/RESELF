@@ -10,7 +10,7 @@ import reself.motion.utils.rotation_conversions as rc
 from loguru import logger
 from torch.utils.data import Dataset, DataLoader
 
-from reself.paths import motion_data_path
+from reself.paths import motion_data_path, motion_file_path
 from reself.motion.datasets.canonicalization import (
     get_a_canonicalized_segment,
     get_a_canonicalized_segment_pi3,
@@ -208,7 +208,7 @@ class EE4D_Motion_Dataset(Dataset):
             return
         stats_filename = self.stats_filename or f"{self.repre_type}_ee_train_stats.pt"
         logger.warning(f"Loading stats from {stats_filename}.")
-        stats_path = os.environ.get("MOTION_STATS") or os.environ.get("UEM_STATS") or os.path.join(motion_data_path(self.data_dir), stats_filename)
+        stats_path = os.environ.get("MOTION_STATS") or os.environ.get("UEM_STATS") or motion_file_path(self.data_dir, stats_filename)
         self.stats = torch.load(stats_path, weights_only=False)
         clean_it = lambda x: torch.where(x.abs() < 1e-8, torch.ones_like(x), x)
         self.stats["traj_std"] = clean_it(self.stats["traj_std"])

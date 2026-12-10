@@ -18,3 +18,4 @@ namespaces = false
 "reself.motion" = ["config.yaml"]
 "reself.training.configs" = ["*.yaml", "**/*.yaml"]
 "reself.evaluation.configs" = ["*.yaml", "**/*.yaml"]
+"reself.visualization" = ["web/*.html", "web/*.js", "web/vendor/*.js"]

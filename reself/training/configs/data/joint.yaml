@@ -10,7 +10,7 @@ train_dataset:
         _target_: reself.training.datasets.joint.JointDataset
         data_root: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}
         uem_data_dir: ${oc.env:EE4D_JSM_ROOT,${oc.env:DATA_DIR,''}}
-        uem_stats_filename: pi3_localroot_beta_ee_train_stats_80window.pt
+        uem_stats_filename: reself_motion_stats_80window.pt
         uem_window: 80
         return_uem_online_motion_inputs: true
         split: train
@@ -36,7 +36,7 @@ test_dataset:
         _target_: reself.training.datasets.joint.JointDataset
         data_root: ${oc.env:EE4D_JSM_ROOT,${oc.env:BODYSCENE_DIR,''}}
         uem_data_dir: ${oc.env:EE4D_JSM_ROOT,${oc.env:DATA_DIR,''}}
-        uem_stats_filename: pi3_localroot_beta_ee_train_stats_80window.pt
+        uem_stats_filename: reself_motion_stats_80window.pt
         uem_window: 80
         return_uem_online_motion_inputs: true
         split: val
