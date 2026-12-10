@@ -127,12 +127,12 @@ export SMPL_ROOT="$RESELF_ROOT/assets"
 Stage 1 automatically downloads and caches the pretrained Pi3X checkpoint from Hugging Face on the first run. To use a checkpoint downloaded via the official [Pi3 repository](https://github.com/yyfz/Pi3), append `model.ckpt=/path/to/model.safetensors` to the command.
 
 ```bash
-(
+
   cd reself/training
   CUDA_VISIBLE_DEVICES=0 python train_geometry.py --config-name stage1 \
     train.gradient_accumulation_steps=4 \
     work_dir="$RESELF_ROOT"
-)
+
 ```
 
 ### Stage 2 · Train motion reconstruction
