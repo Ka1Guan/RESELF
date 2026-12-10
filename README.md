@@ -75,7 +75,7 @@ mkdir -p assets/smplx
 cp /path/to/SMPLX_NEUTRAL.npz assets/smplx/
 ```
 
-### 3. Run with WebGL Demo
+### 3. Run with Demo
 
 ```bash
 python -m reself.visualization.demo \
