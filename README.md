@@ -140,10 +140,10 @@ Stage 1 automatically downloads and caches the pretrained Pi3X checkpoint from H
 Prepare Stage 2 inputs after Stage 1 training. The script uses GPU 0 by default. For multi-GPU sharded export, add `--gpus 0,1` to the same command.
 
 ```bash
-(
+
   cd reself/motion
   python prepare_stage2.py --data-root "$EE4D_JSM_ROOT"
-)
+
 ```
 
 After preparation, the seven files required for Stage 2 training and testing are organized as follows. `ee_train.pt` and `ee_val.pt` originate from EE4D-Motion and are filtered to retained segments during EE4D-JSM construction. The preparation script generates the other five files.
@@ -163,12 +163,12 @@ data/EE4D-JSM/
 ```
 
 ```bash
-(
+
   cd reself/training
   CUDA_VISIBLE_DEVICES=0 python train_motion.py \
     CONFIG "$RESELF_ROOT/reself/motion/config.yaml" \
     TRAIN.EXP_PATH "$RESELF_ROOT/outputs/stage2" TRAIN.NUM_GPUS 1
-)
+
 ```
 
 ### Stage 3 · Train kinematic feedback
@@ -176,11 +176,11 @@ data/EE4D-JSM/
 Use `outputs/stage1/stage1_scene.bin` and `outputs/stage2/stage2_motion.bin`.
 
 ```bash
-(
+
   cd reself/training
   CUDA_VISIBLE_DEVICES=0 python train_geometry.py --config-name stage3 \
     work_dir="$RESELF_ROOT" model.uem_exp_path="$RESELF_ROOT/outputs/stage2"
-)
+
 ```
 
 ## Testing
@@ -192,26 +192,24 @@ The paper reports geometry results from Stage 3 and motion results from Stage 2.
 The [evaluation frame list](assets/evaluation/frames80.txt) was exported with `pose/select_frames.py` using its default settings of 80 frames, maximum step 10, and seed 2024. Prepare the camera-pose ground truth once.
 
 ```bash
-(
+
   cd reself/evaluation/pose
   python prepare_gt.py \
     --root "$EE4D_JSM_ROOT/val" \
     --output-root "$RESELF_ROOT/outputs/protocol/pose_gt_val"
-)
+
 ```
 
 
 ```bash
-(
+
   cd reself/evaluation/pose
   CUDA_VISIBLE_DEVICES=0 python evaluate.py \
     evaluation=relpose-distance work_dir="$RESELF_ROOT" \
     model.pretrained_model_name_or_path=/path/to/model.bin \
     frame_selection_file="$RESELF_ROOT/assets/evaluation/frames80.txt" \
     output_dir=/path/to/pose_output
-)
 
-(
   cd reself/evaluation/depth
   CUDA_VISIBLE_DEVICES=0 python infer.py \
     evaluation=videodepth work_dir="$RESELF_ROOT" \
@@ -224,7 +222,7 @@ The [evaluation frame list](assets/evaluation/frames80.txt) was exported with `p
     frame_selection_file="$RESELF_ROOT/assets/evaluation/frames80.txt" \
     align=metric \
     output_dir=/path/to/depth_output
-)
+
 ```
 
 ### Motion testing
@@ -232,18 +230,18 @@ The [evaluation frame list](assets/evaluation/frames80.txt) was exported with `p
 Prepare the motion ground truth using the provided evaluation frame list and the Stage 2 validation camera trajectories.
 
 ```bash
-(
+
   cd reself/evaluation/motion
   python prepare_gt.py \
     --frame-selection-file "$RESELF_ROOT/assets/evaluation/frames80.txt" \
     --data-dir "$EE4D_JSM_ROOT"
-)
+
 ```
 
 This command predicts camera trajectories and scene features from RGB, then uses them to predict motion. It loads the Stage 1 scene checkpoint and the Stage 2 motion checkpoint.
 
 ```bash
-(
+
   cd reself/evaluation/motion
   CUDA_VISIBLE_DEVICES=0 python infer.py \
     --model_load_mode separate \
@@ -251,13 +249,13 @@ This command predicts camera trajectories and scene features from RGB, then uses
     --motion_exp_dir "$RESELF_ROOT/outputs/stage2" \
     --data_dir "$EE4D_JSM_ROOT" --bodyscene_dir "$EE4D_JSM_ROOT" \
     --output_dir "$RESELF_ROOT/outputs/evaluation/stage2/online"
-)
+
 ```
 
 To test motion using the camera trajectories and scene features saved during [Stage 2 data preparation](#stage-2--train-motion-reconstruction), run the following command. We recommend it for quickly checking Stage 2 training results because it reuses the exported inputs.
 
 ```bash
-(
+
   cd reself/evaluation/motion
   python prepare_offline_gt.py CONFIG "$RESELF_ROOT/reself/motion/config.yaml"
 
@@ -266,7 +264,7 @@ To test motion using the camera trajectories and scene features saved during [St
     CONFIG "$RESELF_ROOT/reself/motion/config.yaml" \
     TRAIN.EXP_PATH "$RESELF_ROOT/outputs/evaluation/stage2/offline" \
     MODEL.CKPT_PATH "$RESELF_ROOT/outputs/stage2/stage2_motion.bin"
-)
+
 ```
 
 ## 📧 Contact
